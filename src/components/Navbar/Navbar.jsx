@@ -4,7 +4,6 @@ import { motion, useScroll, useMotionValueEvent, AnimatePresence } from 'framer-
 import { 
   FaPhoneAlt, 
   FaEnvelope, 
-  FaFacebookF, 
   FaUser, 
   FaBars, 
   FaTimes 
@@ -18,13 +17,12 @@ const Navbar = () => {
   const { scrollY } = useScroll();
   const location = useLocation();
 
-  // 🔥 Auto-scroll Logic: Jodi link e '#contact-form' thake, tahole form e scroll korbe
+  // Auto-scroll Logic: Jodi link e '#contact-form' thake, tahole form e scroll korbe
   useEffect(() => {
     if (location.hash === '#contact-form') {
       setTimeout(() => {
         const element = document.getElementById('contact-form');
         if (element) {
-          // Navbar er height er jonno 100px offset rakha hoyeche, jate form ta navbar er niche na dhuke jay
           const y = element.getBoundingClientRect().top + window.scrollY - 100;
           window.scrollTo({ top: y, behavior: 'smooth' });
         }
@@ -45,7 +43,12 @@ const Navbar = () => {
     setIsScrolled(latest > 50);
   });
 
-  const isHeaderSolid = isScrolled || mobileMenuOpen;
+  // Light background page detection (e.g., Product Details page)
+  const isLightPage =
+    location.pathname.startsWith('/products/') ||
+    location.pathname.startsWith('/product/');
+
+  const isHeaderSolid = isScrolled || mobileMenuOpen || isLightPage;
 
   const navItems = [
     { name: 'HOME', path: '/' },
@@ -54,7 +57,7 @@ const Navbar = () => {
     { name: 'PRODUCTS', path: '/products' },
     { name: 'CAREER', path: '/careers' },
     { name: 'GALLERY', path: '/gallery' },
-    { name: 'BLOG', path: '/blog'},
+    { name: 'BLOG', path: '/blog' },
     { name: 'CONTACT US', path: '/contact' },
   ];
 
@@ -69,13 +72,17 @@ const Navbar = () => {
         }`}
       >
         {/* Topbar */}
-        <div className={`hidden md:flex justify-between items-center px-4 md:px-8 py-2 text-sm border-b transition-colors duration-300 ${isHeaderSolid ? 'border-gray-200 text-gray-600' : 'border-white/20 text-white/90'}`}>
+        <div
+          className={`hidden md:flex justify-between items-center px-4 md:px-8 py-2 text-sm border-b transition-colors duration-300 ${
+            isHeaderSolid ? 'border-gray-200 text-gray-600' : 'border-white/20 text-white/90'
+          }`}
+        >
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <FaPhoneAlt size={12} />
               <span>Call : 01805-523132</span>
             </div>
-            <div className="w-[1px] h-4 bg-white/20" /> 
+            <div className={`w-[1px] h-4 ${isHeaderSolid ? 'bg-gray-300' : 'bg-white/20'}`} /> 
             <div className="flex items-center gap-2">
               <FaEnvelope size={12} />
               <span>info@orbedenergy.com</span>
@@ -96,7 +103,9 @@ const Navbar = () => {
           {/* Desktop Navigation Links */}
           <ul className="hidden lg:flex space-x-6 xl:space-x-8 items-center font-bold text-[13px] tracking-wide">
             {navItems.map((item) => {
-              const isActive = location.pathname === item.path;
+              const isActive =
+                location.pathname === item.path ||
+                (item.path === '/products' && isLightPage);
               return (
                 <li key={item.name} className="relative group cursor-pointer">
                   <Link 
@@ -128,7 +137,6 @@ const Navbar = () => {
               </div>
             </Link>
             
-            {/* 🔥 Updated Desktop GET APPOINTMENT button link */}
             <Link to="/contact#contact-form">
               <button className="bg-[#8cc63f] hover:bg-[#7ebd34] text-white font-bold py-3 px-6 rounded-sm text-sm transition-all shadow-md">
                 GET APPOINTMENT
@@ -138,8 +146,6 @@ const Navbar = () => {
 
           {/* Mobile Hamburger Menu Icon */}
           <div className="lg:hidden flex items-center gap-4">
-            
-            {/* 🔥 Updated Mobile Contact Button link */}
             <Link to="/contact#contact-form" className="md:hidden">
               <button className="bg-[#8cc63f] text-white font-bold py-2 px-4 rounded-sm text-xs transition-all">
                 APPOINTMENT
@@ -168,7 +174,9 @@ const Navbar = () => {
           >
             <ul className="flex flex-col gap-6 text-lg font-bold text-gray-900 mt-8">
               {navItems.map((item) => {
-                const isActive = location.pathname === item.path;
+                const isActive =
+                  location.pathname === item.path ||
+                  (item.path === '/products' && isLightPage);
                 return (
                   <li key={item.name} className="border-b border-gray-100 pb-3">
                     <Link 
