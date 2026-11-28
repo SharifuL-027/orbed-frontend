@@ -33,24 +33,24 @@ const ServicesParallax = () => {
     },
     {
       num: "04",
-      title: "System Design",
-      desc: "Personalized consultation, system sizing, and complete solution design to maximize energy output.",
-    },
-    {
-      num: "05",
-      title: "After-Sales Service",
-      desc: "Constant maintenance support and regular servicing to keep panels efficient over their lifespan.",
-    },
-    {
-      num: "06",
       title: "Solar Water Pump Solutions",
       desc: "Efficient and sustainable water pumping for agricultural irrigation, livestock, and drinking water.",
     },
     {
-      num: "07",
+      num: "05",
       title: "Solar Street Light Solutions",
       desc: "Reliable and energy-efficient lighting solutions for roads, highways, and rural areas ensuring safer communities.",
-    }
+    },
+     {
+      num: "06",
+      title: "System Design",
+      desc: "Personalized consultation, system sizing, and complete solution design to maximize energy output.",
+    },
+    {
+      num: "07",
+      title: "After-Sales Service",
+      desc: "Constant maintenance support and regular servicing to keep panels efficient over their lifespan.",
+    },
   ];
 
   // Part 02: Trading & Distribution Advantages (Editorial Rows)
