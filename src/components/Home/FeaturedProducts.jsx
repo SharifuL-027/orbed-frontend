@@ -151,7 +151,7 @@ const FeaturedProducts = () => {
                           alt={product.name}
                           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                        <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                         
                         {/* Category Badge on Image */}
                         <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-[#8ab645] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-sm">
@@ -185,7 +185,7 @@ const FeaturedProducts = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ duration: 0.4, delay: index * 0.05 }}
-                        className="group bg-white rounded-[24px] p-3 border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.08)] hover:shadow-[0_20px_40px_-15px_rgba(138,182,69,0.25)] hover:border-[#8ab645]/30 transition-all duration-500 flex flex-col"
+                        className="group bg-white rounded-3xl p-3 border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.08)] hover:shadow-[0_20px_40px_-15px_rgba(138,182,69,0.25)] hover:border-[#8ab645]/30 transition-all duration-500 flex flex-col"
                       >
                         {/* Product Image (4:5 Aspect Ratio) */}
                         {isPdf ? (
@@ -193,14 +193,14 @@ const FeaturedProducts = () => {
                             href={product.pdfUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="relative aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-gray-50 block cursor-pointer"
+                            className="relative aspect-4/5 w-full overflow-hidden rounded-[18px] bg-gray-50 block cursor-pointer"
                           >
                             {imageCardContent}
                           </a>
                         ) : (
                           <Link
                             to={`/products/${product._id}`}
-                            className="relative aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-gray-50 block cursor-pointer"
+                            className="relative aspect-4/5 w-full overflow-hidden rounded-[18px] bg-gray-50 block cursor-pointer"
                           >
                             {imageCardContent}
                           </Link>
