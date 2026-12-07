@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import axiosInstance from '../../api/axiosInstance'; 
-import { FaBoxOpen, FaSpinner, FaExclamationCircle } from 'react-icons/fa';
+import { FaBoxOpen, FaSpinner, FaExclamationCircle, FaFilePdf } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import { solaxProducts } from '../../data/solaxProducts';
 
 const Products = () => {
   const navigate = useNavigate();
@@ -21,7 +22,6 @@ const Products = () => {
         axiosInstance.get('/products')
       ]);
 
-      // 🔥 FIX: Backend theke data je format-ei ashuk, amra shudhu Array-takei filter kore nibo
       const categoriesData = Array.isArray(catRes.data) ? catRes.data : (catRes.data.categories || catRes.data.data || []);
       const productsData = Array.isArray(prodRes.data) ? prodRes.data : (prodRes.data.products || prodRes.data.data || []);
 
@@ -40,12 +40,29 @@ const Products = () => {
     fetchData();
   }, []);
 
-  const filteredProducts = selectedCategory === 'All' 
-    ? products 
-    : products.filter(product => product.category === selectedCategory || product.category?._id === selectedCategory);
+  // Merge dynamic API products + hardcoded SolaX PDF products
+  const allProducts = [...products, ...solaxProducts];
 
-  const handleViewDetails = (productId) => {
-    navigate(`/products/${productId}`);
+  // Find selected category name (to match hardcoded product category names as well)
+  const selectedCategoryObj = categories.find((c) => c._id === selectedCategory);
+  const selectedCategoryName = selectedCategoryObj?.name?.toLowerCase();
+
+  const filteredProducts = selectedCategory === 'All' 
+    ? allProducts 
+    : allProducts.filter((product) => {
+        if (product.isHardcodedPdf) {
+          return selectedCategoryName && product.category?.name?.toLowerCase().includes(selectedCategoryName);
+        }
+        return product.category === selectedCategory || product.category?._id === selectedCategory;
+      });
+
+  // Handle click: Hardcoded PDF hole new tab-e PDF open hobe, dynamic hole Details page-e jabe
+  const handleProductClick = (product) => {
+    if (product.isHardcodedPdf && product.pdfUrl) {
+      window.open(product.pdfUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      navigate(`/products/${product._id}`);
+    }
   };
 
   return (
@@ -81,7 +98,7 @@ const Products = () => {
           <div className="flex flex-wrap items-center justify-center gap-3 mb-16">
             <button
               onClick={() => setSelectedCategory('All')}
-              className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm ${
+              className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm cursor-pointer ${
                 selectedCategory === 'All'
                   ? 'bg-[#8ab645] text-white shadow-[#8ab645]/30'
                   : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:text-[#8ab645]'
@@ -93,7 +110,7 @@ const Products = () => {
               <button
                 key={cat._id}
                 onClick={() => setSelectedCategory(cat._id)}
-                className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm ${
+                className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm cursor-pointer ${
                   selectedCategory === cat._id
                     ? 'bg-[#8ab645] text-white shadow-[#8ab645]/30'
                     : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:text-[#8ab645]'
@@ -139,11 +156,11 @@ const Products = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: Math.min(index * 0.05, 0.3), ease: "easeOut" }}
                   whileHover={{ y: -6 }}
-                  onClick={() => handleViewDetails(product._id)}
+                  onClick={() => handleProductClick(product)}
                   className="group relative flex flex-col bg-white rounded-[28px] p-3 border border-gray-100 shadow-[0_2px_20px_-8px_rgba(0,0,0,0.06)] hover:shadow-[0_24px_50px_-15px_rgba(138,182,69,0.25)] hover:border-[#8ab645]/40 transition-all duration-500 cursor-pointer"
                 >
                   
-                  {/* 🔥 Image wrapper with 4:5 aspect ratio */}
+                  {/* Image wrapper with 4:5 aspect ratio */}
                   <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-gradient-to-br from-gray-50 to-gray-100">
                     <img
                       src={product.imageUrls?.[0] || product.image || "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&q=80&w=800"}
@@ -160,17 +177,21 @@ const Products = () => {
                       {product.category?.name || "Solar System"}
                     </span>
 
-                    {/* Hover Icon */}
+                    {/* Hover Icon: PDF icon for datasheet items, Arrow for details items */}
                     <div className="absolute bottom-4 right-4 h-11 w-11 rounded-full bg-[#8ab645] text-white flex items-center justify-center shadow-lg translate-y-6 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-400">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                      </svg>
+                      {product.isHardcodedPdf ? (
+                        <FaFilePdf className="h-5 w-5" />
+                      ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                      )}
                     </div>
                   </div>
 
-                  {/* 🔥 Minimal Product Title Section */}
+                  {/* Product Title Section */}
                   <div className="flex flex-col items-center justify-center text-center px-2 pt-5 pb-3">
-                    <h3 className="text-[17px] font-bold text-gray-900 font-serif leading-snug line-clamp-2 group-hover:text-[#8ab645] transition-colors duration-300">
+                    <h3 className="text-[17px] sans-medium text-gray-900 font-serif leading-snug line-clamp-2 group-hover:text-[#8ab645] transition-colors duration-300">
                       {product.name}
                     </h3>
                   </div>
