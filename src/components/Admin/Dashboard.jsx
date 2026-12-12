@@ -187,7 +187,7 @@ const Dashboard = () => {
                   <p className="text-xs sm:text-sm sans-medium text-gray-500 mb-1">{stat.title}</p>
                   <h3 className="text-2xl sm:text-3xl dm-sans-bold text-gray-900">{stat.value}</h3>
                 </div>
-                <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center flex-shrink-0 ${stat.bg} ${stat.color}`}>
+                <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shrink-0 ${stat.bg} ${stat.color}`}>
                   <Icon size={22} className="sm:text-2xl" />
                 </div>
               </motion.div>
@@ -214,7 +214,7 @@ const Dashboard = () => {
           
           {/* Responsive Table Wrapper */}
           <div className="w-full overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[550px] sm:min-w-full">
+            <table className="w-full text-left border-collapse min-w-137.5 sm:min-w-full">
               <thead>
                 <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
                   <th className="p-3 sm:p-4 dm-sans-bold">Applicant Name</th>
@@ -272,7 +272,7 @@ const Dashboard = () => {
           
           <div>
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center shrink-0">
                 <BsLightningChargeFill className="text-[#8ab645]" />
               </div>
               <h3 className="text-lg sm:text-xl dm-sans-bold">System Status</h3>
