@@ -1,270 +1,353 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { FaArrowRight, FaFilePdf, FaSpinner, FaBoxOpen } from 'react-icons/fa';
-import axiosInstance from '../../api/axiosInstance';
-import { solaxProducts } from '../../data/solaxProducts';
+import { useState, useEffect, useRef } from 'react';
 
-const FeaturedProducts = () => {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [loading, setLoading] = useState(true);
+const FEATURES_DATA = [
+  {
+    id: 'agents',
+    num: '01',
+    tag: 'Autonomous Execution',
+    title: 'Autonomous AI agents',
+    desc: 'Agents that read, reason, and execute multi-step workflows across your tools—with human-in-the-loop approvals wherever you want control.',
+    metric: '99.4% task accuracy',
+  },
+  {
+    id: 'workflow',
+    num: '02',
+    tag: 'Visual Canvas',
+    title: 'Visual workflow builder',
+    desc: 'Connect triggers, logic branches, and actions on an infinite canvas. Zero boilerplate, with custom JS hooks when you need full control.',
+    metric: '10× faster deployment',
+  },
+  {
+    id: 'docs',
+    num: '03',
+    tag: 'Structured Parsing',
+    title: 'Document intelligence',
+    desc: 'Extract line items from messy invoices, PDFs, and contracts with high precision, then route validated JSON straight to your ERP.',
+    metric: '1.2s avg parse time',
+  },
+  {
+    id: 'chat',
+    num: '04',
+    tag: 'Enterprise RAG',
+    title: 'Chat with your data',
+    desc: 'Ask operational questions in plain English and get instant, source-cited answers grounded in your company’s live knowledge base.',
+    metric: 'Zero hallucination citations',
+  },
+  {
+    id: 'security',
+    num: '05',
+    tag: 'Zero-Retention Vault',
+    title: 'Secure by design',
+    desc: 'Granular role-based access, immutable audit trails, and end-to-end encryption. Your proprietary data never trains public models.',
+    metric: 'SOC2 Type II & ISO 27001',
+  },
+  {
+    id: 'analytics',
+    num: '06',
+    tag: 'Live Telemetry',
+    title: 'Monitor and improve',
+    desc: 'Inspect every agent trace, latency breakdown, and hours saved. Tune prompts and confidence thresholds with real-time observability.',
+    metric: '12k+ hrs saved weekly',
+  },
+];
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [catRes, prodRes] = await Promise.all([
-          axiosInstance.get('/categories'),
-          axiosInstance.get('/products')
-        ]);
-
-        const categoriesData = Array.isArray(catRes.data)
-          ? catRes.data
-          : (catRes.data.categories || catRes.data.data || []);
-        const productsData = Array.isArray(prodRes.data)
-          ? prodRes.data
-          : (prodRes.data.products || prodRes.data.data || []);
-
-        setCategories(categoriesData);
-        setProducts(productsData);
-      } catch (error) {
-        console.error("Error fetching featured data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  // Merge dynamic API products + hardcoded SolaX products
-  const allProducts = [...products, ...solaxProducts];
-
-  // Match category name for hardcoded SolaX items
-  const selectedCategoryObj = categories.find((c) => c._id === activeCategory);
-  const selectedCategoryName = selectedCategoryObj?.name?.toLowerCase();
-
-  const filteredProducts = activeCategory === 'All'
-    ? allProducts
-    : allProducts.filter((product) => {
-        if (product.isHardcodedPdf) {
-          return (
-            selectedCategoryName &&
-            product.category?.name?.toLowerCase().includes(selectedCategoryName)
-          );
-        }
-        return (
-          product.category === activeCategory ||
-          product.category?._id === activeCategory
-        );
-      });
-
+function FeaturePreview({ activeId }) {
   return (
-    <section className="py-20 lg:py-28 bg-[#fafaf9] w-full selection:bg-[#8ab645] selection:text-white overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        
-        {/* --- Section Header --- */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-3xl md:text-4xl lg:text-5xl dm-sans-bold text-gray-900 mb-5 font-serif"
-          >
-            Explore Our Solar Solutions
-          </motion.h2>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-gray-500 font-medium text-sm md:text-base leading-relaxed"
-          >
-            Discover our premium range of solar panels, inverters, and accessories designed to power your home and business efficiently.
-          </motion.p>
+    <div className="relative w-full h-full min-h-[380px] lg:min-h-[440px] rounded-3xl border border-(--line) bg-(--surface) p-6 sm:p-8 flex flex-col justify-between overflow-hidden shadow-[0_30px_80px_-20px_var(--glow)]">
+      {/* Subtle Radial Mesh */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[radial-gradient(circle,var(--glow),transparent_70%)] blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-35"
+        style={{
+          backgroundImage: 'radial-gradient(var(--line) 1px, transparent 1px)',
+          backgroundSize: '22px 22px',
+        }}
+      />
+
+      {/* Top Window Chrome */}
+      <div className="relative z-10 flex items-center justify-between pb-4 border-b border-(--line)">
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-(--accent)" />
+          <span className="text-xs font-semibold tracking-wider uppercase text-(--muted)">
+            Genesys Runtime · Live Preview
+          </span>
         </div>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-(--surface2) border border-(--line) text-(--accent)">
+          <span className="w-1.5 h-1.5 rounded-full bg-(--accent) animate-ping" />
+          Active
+        </span>
+      </div>
 
-        {/* --- Loading State --- */}
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <FaSpinner className="animate-spin text-[#8ab645] text-4xl mb-4" />
-            <p className="text-gray-500 font-semibold text-sm">Loading amazing products...</p>
-          </div>
-        ) : (
-          <>
-            {/* --- Category Filter Tabs --- */}
-            <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-              <motion.button
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                onClick={() => setActiveCategory('All')}
-                className={`px-6 py-2.5 rounded-full font-bold text-sm transition-all duration-300 shadow-sm cursor-pointer ${
-                  activeCategory === 'All'
-                    ? 'bg-[#8ab645] text-white shadow-[#8ab645]/30'
-                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:text-[#8ab645]'
-                }`}
+      {/* Dynamic Stage Content */}
+      <div key={activeId} className="relative z-10 my-auto py-6 animate-[stageFade_0.45s_cubic-bezier(0.2,0.8,0.2,1)_forwards]">
+        {activeId === 'agents' && (
+          <div className="space-y-3.5">
+            {[
+              { step: 'Trigger', text: 'New vendor email received with attachment', status: 'Done', delay: '0ms' },
+              { step: 'Reasoning', text: 'Matched PO #8841 & verified tax compliance', status: 'Done', delay: '100ms' },
+              { step: 'Action', text: 'Scheduled payout & notified Finance in Slack', status: 'Running', delay: '200ms' },
+            ].map((row) => (
+              <div
+                key={row.step}
+                style={{ animationDelay: row.delay }}
+                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-(--line) bg-(--surface2)/80 backdrop-blur-sm animate-[stageFade_0.4s_ease_forwards]"
               >
-                All Products
-              </motion.button>
-              
-              {categories.map((cat, index) => (
-                <motion.button
-                  key={cat._id}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.05 }}
-                  onClick={() => setActiveCategory(cat._id)}
-                  className={`px-6 py-2.5 rounded-full font-bold text-sm transition-all duration-300 shadow-sm cursor-pointer ${
-                    activeCategory === cat._id
-                      ? 'bg-[#8ab645] text-white shadow-[#8ab645]/30'
-                      : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:text-[#8ab645]'
-                  }`}
-                >
-                  {cat.name}
-                </motion.button>
-              ))}
-            </div>
-
-            {/* Empty State */}
-            {filteredProducts.length === 0 ? (
-              <div className="text-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm max-w-xl mx-auto">
-                <FaBoxOpen className="text-gray-300 text-5xl mx-auto mb-4" />
-                <h3 className="text-lg font-bold text-gray-800 mb-1">No Products Found</h3>
-                <p className="text-gray-400 text-sm">There are no items available in this category right now.</p>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-1 rounded-md bg-(--accent)/15 text-(--accent)">
+                    {row.step}
+                  </span>
+                  <span className="text-sm font-medium text-(--text)">{row.text}</span>
+                </div>
+                <span className="text-xs font-semibold text-(--accent) shrink-0">{row.status}</span>
               </div>
-            ) : (
-              /* --- Products Grid --- */
-              <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                <AnimatePresence mode="popLayout">
-                  {filteredProducts.slice(0, 6).map((product, index) => {
-                    const isPdf = Boolean(product.isHardcodedPdf && product.pdfUrl);
-
-                    const imageCardContent = (
-                      <>
-                        <img
-                          src={product.imageUrls?.[0] || product.image || "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&q=80&w=800"}
-                          alt={product.name}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                        />
-                        <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                        
-                        {/* Category Badge on Image */}
-                        <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-[#8ab645] text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-sm">
-                          {product.category?.name || "Solar System"}
-                        </span>
-                      </>
-                    );
-
-                    const titleContent = (
-                      <h3 className="text-base sm:text-[17px] sans-medium text-gray-900 leading-snug mb-4 group-hover:text-[#8ab645] transition-colors duration-300 cursor-pointer">
-                        {product.name}
-                      </h3>
-                    );
-
-                    const actionButtonContent = (
-                      <>
-                        <span className="text-sm font-bold text-gray-700 group-hover/btn:text-[#8ab645] transition-colors">
-                          {isPdf ? 'View Datasheet (PDF)' : 'View Details'}
-                        </span>
-                        <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-500 group-hover/btn:bg-[#8ab645] group-hover/btn:text-white transition-all duration-300 transform group-hover/btn:translate-x-1">
-                          {isPdf ? <FaFilePdf size={13} /> : <FaArrowRight size={12} />}
-                        </div>
-                      </>
-                    );
-
-                    return (
-                      <motion.div
-                        key={product._id}
-                        layout
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        transition={{ duration: 0.4, delay: index * 0.05 }}
-                        className="group bg-white rounded-3xl p-3 border border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.08)] hover:shadow-[0_20px_40px_-15px_rgba(138,182,69,0.25)] hover:border-[#8ab645]/30 transition-all duration-500 flex flex-col"
-                      >
-                        {/* Product Image (4:5 Aspect Ratio) */}
-                        {isPdf ? (
-                          <a
-                            href={product.pdfUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="relative aspect-4/5 w-full overflow-hidden rounded-[18px] bg-gray-50 block cursor-pointer"
-                          >
-                            {imageCardContent}
-                          </a>
-                        ) : (
-                          <Link
-                            to={`/products/${product._id}`}
-                            className="relative aspect-4/5 w-full overflow-hidden rounded-[18px] bg-gray-50 block cursor-pointer"
-                          >
-                            {imageCardContent}
-                          </Link>
-                        )}
-
-                        {/* Product Info (Full Title with sans-medium, No Description) */}
-                        <div className="flex flex-col grow px-4 pt-5 pb-3">
-                          {isPdf ? (
-                            <a href={product.pdfUrl} target="_blank" rel="noopener noreferrer">
-                              {titleContent}
-                            </a>
-                          ) : (
-                            <Link to={`/products/${product._id}`}>
-                              {titleContent}
-                            </Link>
-                          )}
-                          
-                          {/* View Details / PDF Link */}
-                          <div className="mt-auto border-t border-dashed border-gray-200 pt-3.5">
-                            {isPdf ? (
-                              <a
-                                href={product.pdfUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center justify-between w-full group/btn"
-                              >
-                                {actionButtonContent}
-                              </a>
-                            ) : (
-                              <Link 
-                                to={`/products/${product._id}`} 
-                                className="flex items-center justify-between w-full group/btn"
-                              >
-                                {actionButtonContent}
-                              </Link>
-                            )}
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
-              </motion.div>
-            )}
-
-            {/* --- View All CTA --- */}
-            <div className="mt-16 text-center">
-              <Link to="/products">
-                <motion.button 
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-3 bg-gray-900 hover:bg-[#8ab645] text-white font-bold py-4 px-8 rounded-full transition-all duration-300 shadow-[0_10px_20px_rgba(0,0,0,0.1)] hover:shadow-[0_10px_30px_rgba(138,182,69,0.3)] text-sm uppercase tracking-wide cursor-pointer"
-                >
-                  View All Products
-                  <FaArrowRight />
-                </motion.button>
-              </Link>
-            </div>
-          </>
+            ))}
+          </div>
         )}
 
+        {activeId === 'workflow' && (
+          <div className="flex flex-col items-center justify-center gap-3">
+            <div className="px-4 py-2.5 rounded-xl border border-(--accent) bg-(--surface2) text-sm font-semibold shadow-[0_0_20px_var(--glow)]">
+              Webhook · Stripe Payment Succeeded
+            </div>
+            <div className="w-0.5 h-6 bg-gradient-to-b from-(--accent) to-(--line)" />
+            <div className="grid grid-cols-2 gap-4 w-full max-w-md">
+              <div className="p-3.5 rounded-xl border border-(--line) bg-(--surface2) text-center">
+                <div className="text-xs text-(--muted)">Branch A</div>
+                <div className="text-sm font-semibold mt-1">Provision Workspace</div>
+              </div>
+              <div className="p-3.5 rounded-xl border border-(--line) bg-(--surface2) text-center">
+                <div className="text-xs text-(--muted)">Branch B</div>
+                <div className="text-sm font-semibold mt-1">Update CRM Tier</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeId === 'docs' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div className="p-4 rounded-2xl border border-(--line) bg-(--surface2) space-y-2.5">
+              <div className="flex justify-between text-xs text-(--muted)">
+                <span>INV-2026-094.pdf</span>
+                <span className="text-(--accent) font-semibold">Scanned</span>
+              </div>
+              <div className="h-2 w-3/4 rounded bg-(--line)" />
+              <div className="h-2 w-full rounded bg-(--line)" />
+              <div className="h-2 w-2/3 rounded bg-(--accent)/50 animate-pulse" />
+              <div className="h-2 w-5/6 rounded bg-(--line)" />
+            </div>
+            <div className="p-4 rounded-2xl border border-(--accent)/50 bg-(--bg) font-mono text-xs space-y-1.5 text-(--text)">
+              <div className="text-(--muted)">// Extracted Output</div>
+              <div>{`{`}</div>
+              <div className="pl-3">"vendor": <span className="text-(--accent)">"CloudScale Inc"</span>,</div>
+              <div className="pl-3">"total": <span className="text-(--accent)">"$4,280.00"</span>,</div>
+              <div className="pl-3">"status": <span className="text-(--accent)">"approved"</span></div>
+              <div>{`}`}</div>
+            </div>
+          </div>
+        )}
+
+        {activeId === 'chat' && (
+          <div className="space-y-3 max-w-lg mx-auto">
+            <div className="ml-auto w-fit max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-(--accent) text-[#10190a] text-sm font-medium">
+              What is our Q4 renewal rate for enterprise accounts?
+            </div>
+            <div className="p-4 rounded-2xl rounded-bl-sm border border-(--line) bg-(--surface2) text-sm space-y-2">
+              <p className="m-0 text-(--text) leading-relaxed">
+                Enterprise renewal rate reached <strong>94.8%</strong> in Q4, up 3.2% from last quarter across 142 active contracts.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <span className="text-[11px] px-2 py-0.5 rounded bg-(--surface) border border-(--line) text-(--muted)">
+                  Source: Q4_RevOps_Sheet
+                </span>
+                <span className="text-[11px] px-2 py-0.5 rounded bg-(--surface) border border-(--line) text-(--muted)">
+                  Salesforce_CRM
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeId === 'security' && (
+          <div className="flex flex-col items-center text-center space-y-4">
+            <div className="relative w-16 h-16 rounded-2xl border border-(--accent) bg-(--accent)/10 grid place-items-center text-(--accent) shadow-[0_0_30px_var(--glow)]">
+              <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div className="grid grid-cols-3 gap-2.5 w-full max-w-md pt-2">
+              {['AES-256 Vault', 'Zero Training', 'RBAC & SSO'].map((badge) => (
+                <div key={badge} className="py-2.5 px-2 rounded-xl border border-(--line) bg-(--surface2) text-xs font-semibold">
+                  {badge}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeId === 'analytics' && (
+          <div className="space-y-4">
+            <div className="flex items-baseline justify-between">
+              <div>
+                <div className="text-xs text-(--muted)">Weekly Automated Runs</div>
+                <div className="text-2xl font-extrabold tracking-tight mt-0.5">
+                  24,890 <span className="text-xs font-semibold text-(--accent)">+18.4%</span>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-xs text-(--muted)">Avg Latency</div>
+                <div className="text-lg font-bold text-(--accent)">340ms</div>
+              </div>
+            </div>
+            <div className="flex items-end gap-2 h-28 pt-2">
+              {[42, 58, 51, 74, 68, 86, 79, 95, 88, 100].map((h, i) => (
+                <div
+                  key={i}
+                  style={{ height: `${h}%` }}
+                  className="flex-1 rounded-t-md bg-gradient-to-t from-(--accent)/30 to-(--accent) transition-all duration-500"
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Status Footer */}
+      <div className="relative z-10 pt-4 border-t border-(--line) flex items-center justify-between text-xs text-(--muted)">
+        <span>End-to-end encrypted pipeline</span>
+        <span className="font-semibold text-(--text)">{FEATURES_DATA.find((f) => f.id === activeId)?.metric}</span>
+      </div>
+    </div>
+  );
+}
+
+export default function Features() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const stageRef = useRef(null);
+
+  useEffect(() => {
+    if (paused) return;
+    const interval = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % FEATURES_DATA.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [paused]);
+
+  const handleStageMove = (e) => {
+    if (!window.matchMedia('(hover: hover)').matches || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    stageRef.current.style.transform = `perspective(1200px) rotateX(${-y * 4}deg) rotateY(${x * 5}deg)`;
+  };
+
+  const handleStageLeave = () => {
+    if (stageRef.current) stageRef.current.style.transform = '';
+  };
+
+  return (
+    <section id="features" className="relative py-24 overflow-hidden">
+      <div className="max-w-280 mx-auto px-5">
+        {/* Clean Editorial Header */}
+        <div className="rv max-w-2xl">
+          <span className="text-(--accent) font-bold text-xs tracking-[0.12em] uppercase">
+            Product Architecture
+          </span>
+          <h2 className="text-[clamp(30px,4.2vw,46px)] font-bold tracking-[-0.03em] leading-[1.1] mt-3 mb-4">
+            Everything your office needs,{' '}
+            <span className="grad-text">orchestrated</span>
+          </h2>
+          <p className="text-(--muted) text-lg m-0 leading-relaxed">
+            Replace fragmented scripts and manual copy-pasting with unified agents built for speed, accuracy, and control.
+          </p>
+        </div>
+
+        {/* Interactive Split Showcase */}
+        <div
+          className="rv mt-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          {/* Left: Sleek Interactive Feature List */}
+          <div className="lg:col-span-5 flex flex-col justify-between divide-y divide-(--line) border-y border-(--line)">
+            {FEATURES_DATA.map((item, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  className={`group relative text-left py-5 px-4 transition-all duration-300 cursor-pointer ${
+                    isActive ? 'bg-(--surface2)/70' : 'hover:bg-(--surface)/60'
+                  }`}
+                >
+                  {/* Active Left Indicator Bar */}
+                  <span
+                    className={`absolute left-0 top-0 bottom-0 w-[3px] bg-(--accent) transition-transform duration-300 origin-top ${
+                      isActive ? 'scale-y-100' : 'scale-y-0'
+                    }`}
+                  />
+
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3.5">
+                      <span
+                        className={`font-mono text-xs font-bold transition-colors ${
+                          isActive ? 'text-(--accent)' : 'text-(--muted)'
+                        }`}
+                      >
+                        {item.num}
+                      </span>
+                      <h3
+                        className={`m-0 text-[17px] font-bold tracking-[-0.01em] transition-colors ${
+                          isActive ? 'text-(--text)' : 'text-(--muted) group-hover:text-(--text)'
+                        }`}
+                      >
+                        {item.title}
+                      </h3>
+                    </div>
+
+                    <span
+                      className={`text-sm transition-transform duration-300 ${
+                        isActive ? 'text-(--accent) translate-x-0.5' : 'text-(--muted) opacity-0 group-hover:opacity-100'
+                      }`}
+                    >
+                      →
+                    </span>
+                  </div>
+
+                  {/* Smooth Accordion Description */}
+                  <div
+                    className={`grid transition-all duration-400 ease-out ${
+                      isActive ? 'grid-rows-[1fr] opacity-100 mt-2.5' : 'grid-rows-[0fr] opacity-0 mt-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden pl-8">
+                      <p className="m-0 text-sm text-(--muted) leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Live 3D Interactive Stage */}
+          <div
+            ref={stageRef}
+            onPointerMove={handleStageMove}
+            onPointerLeave={handleStageLeave}
+            className="lg:col-span-7 transition-transform duration-300 ease-out"
+          >
+            <FeaturePreview activeId={FEATURES_DATA[activeIndex].id} />
+          </div>
+        </div>
       </div>
     </section>
   );
-};
-
-export default FeaturedProducts;
+}
